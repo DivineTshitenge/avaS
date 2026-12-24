@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVB Radio FM — En Direct</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #02093a;
+      --navy-deep: #010524;
+      --navy-card: rgba(7, 17, 78, 0.86);
+      --cream: #f7f6f2;
+      --orange: #ff6a00;
+      --orange-bright: #ff7e1f;
+      --muted: rgba(247, 246, 242, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --live: #ff3b5c;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 106, 0, 0.18), transparent 46%),
+        linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 55%, #040d4a 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0 3px,
+        transparent 3px 16px
+      );
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 45%);
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      background: var(--navy-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 38px 28px 34px;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: all 0.25s ease;
+    }
+
+    .is-playing .dot {
+      background: var(--live);
+      box-shadow: 0 0 12px var(--live);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .artwork {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 22px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 106, 0, 0.35), transparent 60%),
+        linear-gradient(160deg, #0b186d, #020833);
+      border: 2px solid rgba(255, 106, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 40px;
+    }
+
+    .bar {
+      width: 6px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 106, 0, 0.45);
+      transition: height 0.2s ease, background 0.2s ease;
+    }
+
+    .is-playing .bar {
+      background: linear-gradient(180deg, var(--cream), var(--orange));
+      animation: eq 0.95s ease-in-out infinite;
+    }
+    .is-playing .bar:nth-child(2) { animation-delay: 0.14s; }
+    .is-playing .bar:nth-child(3) { animation-delay: 0.32s; }
+    .is-playing .bar:nth-child(4) { animation-delay: 0.18s; }
+    .is-playing .bar:nth-child(5) { animation-delay: 0.42s; }
+
+    @keyframes eq {
+      0%, 100% { height: 10px; }
+      50% { height: 38px; }
+    }
+
+    h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.55rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--orange);
+      line-height: 1.02;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 28px;
+    }
+
+    .play-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 3px solid var(--orange);
+      background: var(--cream);
+      color: var(--orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(255, 106, 0, 0.28);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      margin-bottom: 26px;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.06);
+      background: var(--orange);
+      color: var(--cream);
+    }
+
+    .play-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+    }
+
+    .icon-play { margin-left: 3px; }
+
+    .volume {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      margin-bottom: 16px;
+    }
+
+    .mute-btn {
+      background: none;
+      border: none;
+      color: var(--orange);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      min-width: 44px;
+    }
+
+    .volume input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--orange-bright);
+      border: 2px solid var(--cream);
+    }
+
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="top-bar">
+      <div class="live-pill">
+        <span class="dot"></span>
+        <span class="live-text" id="liveLabel">Hors lecture</span>
+      </div>
+    </div>
+
+    <div class="artwork">
+      <div class="bars">
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+      </div>
+    </div>
+
+    <h1>CVB Radio FM</h1>
+    <p class="subtitle">La parole en continue</p>
+
+    <button class="play-btn" id="playBtn" aria-label="Lire ou mettre en pause">
+      <svg id="playIcon" class="icon-play" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+      </svg>
+    </button>
+
+    <div class="volume">
+      <button type="button" class="mute-btn" id="muteBtn" aria-label="Couper ou rétablir le son">Vol</button>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" aria-label="Volume" />
+    </div>
+
+    <p class="status" id="statusMsg">Appuyez sur Play pour écouter</p>
+
+    <audio id="radioAudio" preload="none"></audio>
+  </main>
+
+  <script>
+    const audio = document.getElementById('radioAudio');
+    const card = document.getElementById('card');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const liveLabel = document.getElementById('liveLabel');
+    const statusMsg = document.getElementById('statusMsg');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const muteBtn = document.getElementById('muteBtn');
+
+    const STREAM_URL = 'https://eu8.fastcast4u.com/proxy/cvbandal/stream';
+    audio.volume = volumeSlider.value;
+
+    let userPaused = true;
+    let reconnectTimer = null;
+    let retryCount = 0;
+    let attemptId = 0;
+    let lastVolume = Number(volumeSlider.value) || 0.85;
+
+    function updateUI(playing, text) {
+      card.classList.toggle('is-playing', playing);
+      playIcon.style.display = playing ? 'none' : 'block';
+      pauseIcon.style.display = playing ? 'block' : 'none';
+      liveLabel.textContent = playing ? 'En direct' : 'Hors lecture';
+      if (text) statusMsg.textContent = text;
+    }
+
+    function connectStream(isRetry = false) {
+      if (userPaused) return;
+      const currentAttempt = ++attemptId;
+      clearTimeout(reconnectTimer);
+      updateUI(false, isRetry ? 'Reconnexion au flux...' : 'Connexion au flux...');
+
+      audio.src = `${STREAM_URL}?t=${Date.now()}`;
+      audio.load();
+      audio.play()
+        .then(() => {
+          if (userPaused || currentAttempt !== attemptId) return;
+          retryCount = 0;
+          updateUI(true, 'Lecture en cours');
+        })
+        .catch(() => {
+          if (userPaused || currentAttempt !== attemptId) return;
+          scheduleReconnect();
+        });
+    }
+
+    function scheduleReconnect() {
+      if (userPaused) return;
+      attemptId += 1;
+      retryCount += 1;
+      const delay = Math.min(2000 * retryCount, 12000);
+      updateUI(false, `Micro-coupure, reconnexion dans ${Math.round(delay / 1000)}s...`);
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => connectStream(true), delay);
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (userPaused) {
+        userPaused = false;
+        retryCount = 0;
+        connectStream(false);
+      } else {
+        userPaused = true;
+        attemptId += 1;
+        clearTimeout(reconnectTimer);
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        updateUI(false, 'Appuyez sur Play pour reprendre');
+      }
+    });
+
+    audio.addEventListener('playing', () => {
+      if (!userPaused) {
+        retryCount = 0;
+        updateUI(true, 'Lecture en cours');
+      }
+    });
+
+    audio.addEventListener('waiting', () => {
+      if (!userPaused) {
+        statusMsg.textContent = 'Mise en mémoire tampon...';
+      }
+    });
+
+    ['error', 'stalled', 'ended'].forEach((evt) => {
+      audio.addEventListener(evt, () => {
+        if (!userPaused) scheduleReconnect();
+      });
+    });
+
+    window.addEventListener('online', () => {
+      if (!userPaused) {
+        retryCount = 0;
+        connectStream(true);
+      }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      audio.volume = val;
+      audio.muted = val === 0;
+      if (val > 0) lastVolume = val;
+      muteBtn.textContent = val === 0 ? 'Muet' : 'Vol';
+    });
+
+    muteBtn.addEventListener('click', () => {
+      if (audio.muted || audio.volume === 0) {
+        const restore = lastVolume > 0 ? lastVolume : 0.85;
+        audio.muted = false;
+        audio.volume = restore;
+        volumeSlider.value = restore;
+        muteBtn.textContent = 'Vol';
+      } else {
+        lastVolume = audio.volume > 0 ? audio.volume : 0.85;
+        audio.muted = true;
+        audio.volume = 0;
+        volumeSlider.value = 0;
+        muteBtn.textContent = 'Muet';
+      }
+    });
+  </script>
+</body>
+</html>
